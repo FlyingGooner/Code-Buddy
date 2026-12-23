@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
+  <title>Code buddy</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="glass.css">
+  <!-- 2026-12-16: modulerna förladdas så att de hämtas samtidigt (CSP i meta stänger av webbläsarens egen förladdning). Ny modul → lägg till här; build-single varnar. -->
+  <link rel="modulepreload" href="app.js">
+  <link rel="modulepreload" href="store.js">
+  <link rel="modulepreload" href="ui.js">
+  <link rel="modulepreload" href="nav.js">
+  <link rel="modulepreload" href="views/learn.js">
+  <link rel="modulepreload" href="views/quiz.js">
+  <link rel="modulepreload" href="views/practice.js">
+  <link rel="modulepreload" href="views/exam.js">
+  <link rel="modulepreload" href="views/settings.js">
+  <link rel="modulepreload" href="views/data.js">
+  <!-- 2026-12-16: skripten i <head> med defer och blocking="render": sidan målas först när appen har ritat sin vy (ingen tom ram under laddningen). -->
+  <script defer blocking="render" src="boot-guard.js" data-prefix="cb"></script>
+  <script defer blocking="render" src="i18n.js"></script>
+  <script defer blocking="render" src="install.js" data-prefix="cb"></script>
+  <script defer blocking="render" src="i18n-en.js"></script>
+  <script defer blocking="render" src="version.js"></script>
+  <script defer blocking="render" src="motion.js"></script>
+  <script defer blocking="render" src="glass.js"></script>
+  <script defer blocking="render" src="apps.js"></script>
+  <script defer blocking="render" src="backup.js"></script>
+  <script defer blocking="render" src="data/course.js"></script>
+  <script type="module" blocking="render" src="app.js"></script>
+</head>
+<body>
+  <div id="status" role="status" aria-live="polite"></div>
+  <header class="topbar">
+    <span class="brand-col"><span class="brand">Code buddy</span><span id="version" class="version" aria-label="Appversion"></span></span>
+  </header>
+  <main id="app"></main>
+  <nav class="tabbar" aria-label="Vyer">
+    <a class="tab" href="#learn" data-view="learn"><span aria-hidden="true">📘</span>Kurs</a>
+    <a class="tab" href="#practice" data-view="practice"><span aria-hidden="true">🧠</span>Öva</a>
+    <a class="tab" href="#exam" data-view="exam"><span aria-hidden="true">📝</span>Prov</a>
+    <a class="tab" href="#settings" data-view="settings"><span aria-hidden="true">⚙️</span>Inst.</a>
+  </nav>
+  <!-- Hjälp i appen (Inställningar → Hjälp), klonas av helpCard() i views/settings.js. Byggs från docs/MANUAL.md av tools/build-help.mjs – ändra bara MANUAL.md. -->
+  <template id="help-tpl">
+    <section class="card help">
+      <h2>Hjälp</h2>
+      <details><summary>Kom igång</summary>
+        <p>Code buddy lär dig SharePoint och SharePoint Framework (SPFx): vad som skiljer on‑prem och Online, varför, och hur du kommer igång med gulp (on‑prem) och Heft (Online).</p>
+        <p>Börja under Kurs. Läs en lektion och tryck Klar – öva frågorna. Lektionerna är korta, med kodexempel och tips.</p>
+        <p>Lektionerna är på svenska, med facktermer och kommandon på engelska.</p>
+      </details>
+      <details><summary>Kurs</summary>
+        <p>Kursen har kapitel som bygger på varandra: SharePoint från grunden, On‑prem mot Online, Kom igång on‑prem (gulp), Kom igång Online (Heft), TypeScript för SPFx, Bygga webbdelar och Vanliga fel.</p>
+        <p>Överst ser du hur många lektioner du läst och hur många frågor du har att öva. Knappen Fortsätt tar dig till nästa olästa lektion.</p>
+        <p>En bock betyder att lektionen är läst. Du kan alltid läsa en lektion igen.</p>
+      </details>
+      <details><summary>Öva</summary>
+        <p>När du läst en lektion hamnar dess frågor i repetitionen. Frågorna kommer tillbaka tills du kan dem.</p>
+        <p>Rätt svar flyttar frågan ett steg framåt: den kommer tillbaka efter 1, 3, 7, 14 och 30 dagar. Fel svar flyttar den till början, och den kommer igen imorgon.</p>
+        <p>Siffran på fliken Öva visar hur många frågor du har att öva idag. En övning är högst 10 frågor.</p>
+        <p>Efter varje svar visas rätt svar och en förklaring. Sist ser du resultatet och de frågor du svarade fel på, med länk till lektionen.</p>
+      </details>
+      <details><summary>Prov</summary>
+        <p>Välj Hela kursen eller ett kapitel och starta provet: 10 slumpvisa frågor, även från lektioner du inte läst.</p>
+        <p>Provet påverkar inte repetitionen. Resultatet sparas, och du ser dina senaste prov och ditt bästa resultat per område.</p>
+      </details>
+      <details><summary>Fakta och versioner</summary>
+        <p>Versionsuppgifterna (vilken SPFx-, Node-, TypeScript- och React-version som gäller för varje SharePoint) kommer från Microsofts dokumentation för SharePoint Framework och kontrollerades i december 2026.</p>
+        <p>On‑prem: SharePoint Server 2016 Feature Pack 2 stöder SPFx v1.1, 2019 stöder v1.4.1 och Subscription Edition upp till v1.5. Online har alltid senaste versionen (1.24 i december 2026).</p>
+      </details>
+      <details><summary>Bakåt</summary>
+        <p>Bakåt stänger det som är öppet (en fråga eller en lektion) och går sedan tillbaka genom flikarna du besökt.</p>
+      </details>
+      <details><summary>Backup och flytt</summary>
+        <p>Under Inställningar → Data: tryck Spara backup-fil. Backupen innehåller lästa lektioner, repetitionen och provresultat.</p>
+        <p>Filen krypteras alltid med din kod, som appen skapar åt dig. Under Din kod finns Visa, Kopiera och Ny kod. Spara koden i din lösenordshanterare.</p>
+        <p>Läs in backup-fil ersätter din data – Ångra finns direkt efteråt.</p>
+        <p>Radera all data tar bort allt från telefonen.</p>
+      </details>
+      <details><summary>Installera som app</summary>
+        <p>Android (Chrome): öppna appens länk, tryck ⋮ och välj Installera app.</p>
+        <p>iPhone (Safari): tryck Dela och välj Lägg till på hemskärmen.</p>
+      </details>
+      <details><summary>Integritet</summary>
+        <p>Inget konto, ingen analys, ingen reklam. Appen gör inga anrop alls – allt finns i telefonen.</p>
+      </details>
+    </section>
+  </template>
+  <template id="help-tpl-en">
+    <section class="card help">
+      <h2>Help</h2>
+      <details><summary>Get started</summary>
+        <p>Code buddy teaches you SharePoint and the SharePoint Framework (SPFx): what differs between on‑premises and Online, why, and how to get started with gulp (on‑prem) and Heft (Online).</p>
+        <p>Start under Course. Read a lesson and tap Done – practise the questions. The lessons are short, with code examples and tips.</p>
+        <p>The lessons are in Swedish, with technical terms and commands in English.</p>
+      </details>
+      <details><summary>Course</summary>
+        <p>The course has chapters that build on each other: SharePoint basics, On‑prem vs Online, Getting started on‑prem (gulp), Getting started Online (Heft), TypeScript for SPFx, Building web parts and Common errors.</p>
+        <p>At the top you see how many lessons you have read and how many questions you have to practise. The Continue button takes you to the next unread lesson.</p>
+        <p>A tick means the lesson is read. You can always read a lesson again.</p>
+      </details>
+      <details><summary>Practise</summary>
+        <p>When you have read a lesson its questions go into the repetition. The questions come back until you know them.</p>
+        <p>A right answer moves the question one step forward: it comes back after 1, 3, 7, 14 and 30 days. A wrong answer moves it back to the start, and it comes again tomorrow.</p>
+        <p>The number on the Practise tab shows how many questions you have to practise today. A session is at most 10 questions.</p>
+        <p>After each answer the right answer and an explanation are shown. At the end you see the result and the questions you got wrong, with a link to the lesson.</p>
+      </details>
+      <details><summary>Exam</summary>
+        <p>Choose the whole course or a chapter and start the exam: 10 random questions, also from lessons you have not read.</p>
+        <p>The exam does not affect the repetition. The result is saved, and you see your latest exams and your best result per area.</p>
+      </details>
+      <details><summary>Facts and versions</summary>
+        <p>The version facts (which SPFx, Node, TypeScript and React version applies to each SharePoint) come from Microsoft's SharePoint Framework documentation and were checked in December 2026.</p>
+        <p>On‑prem: SharePoint Server 2016 Feature Pack 2 supports SPFx v1.1, 2019 supports v1.4.1 and Subscription Edition up to v1.5. Online always has the latest version (1.24 in December 2026).</p>
+      </details>
+      <details><summary>Back</summary>
+        <p>Back closes what is open (a question or a lesson) and then goes back through the tabs you visited.</p>
+      </details>
+      <details><summary>Backup and moving</summary>
+        <p>Under Settings → Data: tap Save backup file. The backup holds read lessons, the repetition and exam results.</p>
+        <p>The file is always encrypted with your code, which the app creates for you. Under Your code there are Show, Copy and New code. Keep the code in your password manager.</p>
+        <p>Read backup file replaces your data – Undo is there right after.</p>
+        <p>Delete all data removes everything from the phone.</p>
+      </details>
+      <details><summary>Install as an app</summary>
+        <p>Android (Chrome): open the app's link, tap ⋮ and choose Install app.</p>
+        <p>iPhone (Safari): tap Share and choose Add to Home Screen.</p>
+      </details>
+      <details><summary>Privacy</summary>
+        <p>No account, no analytics, no ads. The app makes no requests at all – everything stays on the phone.</p>
+      </details>
+    </section>
+  </template>
+  <dialog id="confirm-dialog" aria-labelledby="cd-title">
+    <form method="dialog">
+      <h2 id="cd-title">Radera all data?</h2>
+      <p class="muted">Lästa lektioner, repetitionen, provresultat och din kod tas bort från den här enheten. Det går inte att ångra – spara en backup-fil först om du vill kunna få tillbaka dem.</p>
+      <div class="dlg-actions">
+        <button type="submit" class="btn-text" value="cancel">Avbryt</button>
+        <button type="submit" class="btn-danger" value="ok" id="cd-ok">Radera</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="newcode-dialog" aria-labelledby="nk-title">
+    <form method="dialog">
+      <h2 id="nk-title">Byta kod?</h2>
+      <p class="muted">Backup-filer du redan har sparat går bara att öppna med den gamla koden. Har du inte kvar den gamla koden blir de värdelösa. Spara en ny backup direkt efter bytet.</p>
+      <div class="dlg-actions">
+        <button type="submit" class="btn-text" value="cancel">Avbryt</button>
+        <button type="submit" class="btn-danger" value="ok" id="nk-ok">Bara byt</button>
+        <button type="submit" class="btn-filled" value="save" id="nk-save">Byt och spara backup</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="pw-dialog" aria-labelledby="pw-title">
+    <form method="dialog" novalidate>
+      <h2 id="pw-title">Spara backup-fil</h2>
+      <p class="muted" id="pw-text"></p>
+      <input type="text" id="pw-user" name="username" autocomplete="username" value="Code buddy backup" readonly tabindex="-1" aria-hidden="true" class="sr-only">
+      <label class="field" id="pw-1-row"><span>Lösenord</span><input type="password" id="pw-1" name="password" maxlength="200" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+      <label class="field" id="pw-2-row"><span>Upprepa lösenord</span><input type="password" id="pw-2" name="confirm-password" maxlength="200" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+      <label class="check" id="pw-show-row"><input type="checkbox" id="pw-show" autocomplete="off"> Visa lösenord</label>
+      <div class="pw-preview-row"><p class="pw-preview" id="pw-preview" aria-hidden="true" hidden></p><button type="button" class="btn-text" id="pw-copy" hidden>Kopiera</button></div>
+      <button type="button" class="btn-text" id="pw-gen">Skapa slumpmässigt lösenord</button>
+      <p class="muted small" id="pw-note" role="status"></p>
+      <p class="muted small" id="pw-hint">Minst 16 tecken med stor och liten bokstav, siffra och specialtecken. Välj inte ett vanligt ord + årtal.</p>
+      <p class="muted" id="pw-warn"></p>
+      <p class="import-error small" id="pw-error" role="alert"></p>
+      <div class="dlg-actions">
+        <button type="button" class="btn-text" id="pw-cancel">Avbryt</button>
+        <button type="submit" class="btn-filled" id="pw-ok">Spara krypterad</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="import-dialog" aria-labelledby="imp-title">
+    <form method="dialog">
+      <h2 id="imp-title">Ersätta din data?</h2>
+      <p id="imp-sum"></p>
+      <p class="muted" id="imp-note">Din nuvarande data ersätts. Du kan ångra direkt efteråt.</p>
+      <div class="dlg-actions">
+        <button type="submit" class="btn-text" value="cancel">Avbryt</button>
+        <button type="submit" class="btn-filled" value="ok" id="imp-ok">Ersätt</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="backup-dialog" aria-labelledby="bk-title">
+    <form method="dialog">
+      <h2 id="bk-title">Dags för backup?</h2>
+      <p id="bk-sum"></p>
+      <p class="muted">Din data finns bara på den här enheten. Påminnelsen ändrar du under Inställningar → Data.</p>
+      <div class="dlg-actions">
+        <button type="submit" class="btn-text" value="later" id="bk-later">Inte nu</button>
+        <button type="submit" class="btn-filled" value="save" id="bk-ok">Spara backup</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="snackbar" role="status" aria-live="polite" hidden><span id="snack-text"></span><button type="button" id="snack-action"></button></div>
+</body>
+</html>
