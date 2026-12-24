@@ -126,7 +126,7 @@ tabbar.addEventListener('click', (ev) => {
 
 /* ---------- Övning och prov ---------- */
 // En omgång = items: frågeobjekt. Fasta frågor (kursen, med id → repetition) och genererade (gen → nytt exempel varje gång).
-const fixed = (ids) => ids.map((id) => ({ ...IDX.questions.get(id), id })).filter((q) => q.a);
+const fixed = (ids) => ids.map((id) => { const q = IDX.questions.get(id); return q && { ...q, id, multi: Array.isArray(q.ok) }; }).filter(Boolean);
 function mix(rnd, a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 // n genererade frågor ur generatorerna gs, så olika som möjligt (varje generator en gång innan någon tas igen).
 function generated(gs, n, ch = 'all') {
@@ -141,14 +141,21 @@ function examItems(ch) {
 }
 function startQuiz(kind, items, ch = null) {
   if (!items.length) { snackbar('Inga frågor att öva just nu', null, null, 3000); return; }
-  S.quiz = { kind, ch, items, i: 0, order: shuffled(items[0]), picked: null, right: 0, wrong: [], done: false };
+  S.quiz = { kind, ch, items, i: 0, order: shuffled(items[0]), picked: null, sel: [], right: 0, wrong: [], done: false };
   render(); scrollTo(0, 0);
+}
+// Flerval (q.multi, q.ok = lista): tryck markerar/avmarkerar, Svara rättar. Rätt = exakt de rätta alternativen.
+function toggle(i) {
+  const z = S.quiz; if (!z || z.done || z.picked != null || !z.items[z.i]?.multi) return;
+  z.sel = z.sel.includes(i) ? z.sel.filter((x) => x !== i) : [...z.sel, i];
+  render();
 }
 function answer(i) {
   const z = S.quiz; if (!z || z.done || z.picked != null) return;
   const q = z.items[z.i]; if (!q) return;
-  const right = i === q.ok;
-  z.picked = i;
+  if (q.multi && i == null && !z.sel.length) return;
+  const right = q.multi ? z.sel.length === q.ok.length && q.ok.every((k) => z.sel.includes(k)) : i === q.ok;
+  z.picked = q.multi ? [...z.sel] : i;
   if (right) z.right++; else z.wrong.push(z.i);
   if (q.gen) { answerGen(S.st, q.gen, right); persist(); }
   else if (z.kind !== 'exam') { answerCard(S.st, q.id, right, today()); persist(); }   // provet påverkar inte repetitionen
@@ -161,7 +168,7 @@ function nextQuestion() {
   if (z.i + 1 >= z.items.length) {
     z.done = true;
     if (z.kind === 'exam') { addExam(S.st, z.ch, z.right, z.items.length, today()); persist(); }
-  } else { z.i++; z.picked = null; z.order = shuffled(z.items[z.i]); }
+  } else { z.i++; z.picked = null; z.sel = []; z.order = shuffled(z.items[z.i]); }
   render(); scrollTo(0, 0);
 }
 const DRILL_N = 10;
@@ -184,7 +191,8 @@ app.addEventListener('click', (ev) => {
     case 'drill': startQuiz('drill', generated(GENS.filter((g) => !id || g.id === id), DRILL_N)); return;
     case 'exam': startQuiz('exam', examItems(S.examCh), S.examCh); return;
     case 'examch': S.examCh = id === 'all' || IDX.course.some((c) => c.id === id) ? id : 'all'; break;
-    case 'answer': answer(Number(t.dataset.i)); return;
+    case 'answer': if (S.quiz?.items[S.quiz.i]?.multi) toggle(Number(t.dataset.i)); else answer(Number(t.dataset.i)); return;
+    case 'msubmit': answer(null); return;
     case 'qnext': nextQuestion(); return;
     case 'quizclose': S.quiz = null; render(); scrollTo(0, 0); return;
     case 'golearn': closeLayers(); go('learn'); return;

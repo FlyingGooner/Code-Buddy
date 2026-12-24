@@ -5,6 +5,8 @@ const qa = (s) => [...document.querySelectorAll(s)];
 const stored = () => JSON.parse(localStorage.getItem('cb.data') || '{}');
 const tab = async (v) => { q(`.tabbar [data-view="${v}"]`).click(); await T.wait(150); };
 const back = async () => { history.back(); await T.real(250); };
+// Svara på aktuell fråga med första alternativet (flerval: markera och tryck Svara), sedan Nästa.
+const answerFirst = async (ms = 40) => { qa('.answer')[0].click(); await T.wait(ms); if (q('[data-act="msubmit"]')) { q('[data-act="msubmit"]').click(); await T.wait(ms); } q('[data-act="qnext"]').click(); await T.wait(ms); };
 
 T.test('startar i Kurs: översikt och kapitel, inget att öva', async () => {
   T.ok(/^v\d+\.\d+\.\d+$/.test(q('#version').textContent), 'version');
@@ -54,7 +56,7 @@ T.test('Prov: välj kapitel, tio frågor, resultatet i historiken; repetitionen 
   T.ok(q('[data-act="examch"][data-id="onprem"]').classList.contains('on'), 'kapitlet valt');
   q('[data-act="exam"]').click(); await T.wait(150);
   T.ok(/Prov · fråga 1 av 10/.test(q('.layer-top').textContent), q('.layer-top').textContent);
-  for (let i = 0; i < 10; i++) { qa('.answer')[1].click(); await T.wait(50); q('[data-act="qnext"]').click(); await T.wait(50); }
+  for (let i = 0; i < 10; i++) await answerFirst(50);
   T.ok(q('.result'), 'resultatet');
   T.eq(JSON.stringify(stored().cards), before, 'provet ändrar inte repetitionen');
   q('button.wide[data-act="quizclose"]').click(); await T.wait(150);
@@ -75,17 +77,35 @@ T.test('Kodträning: tio genererade frågor, nya exempel nästa omgång, räknas
   q('.drill > [data-act="drill"]').click(); await T.wait(150);
   T.ok(/Kodträning · fråga 1 av 10/.test(q('.layer-top').textContent) && q('.gen-tag') && q('.question .code'), 'genererad fråga med kod');
   const first = [];
-  for (let i = 0; i < 10; i++) { first.push(q('.question .code').textContent); qa('.answer')[0].click(); await T.wait(40); q('[data-act="qnext"]').click(); await T.wait(40); }
+  for (let i = 0; i < 10; i++) { first.push(q('.question .code').textContent); await answerFirst(); }
   T.ok(q('.result') && q('.result ~ [data-act="drill"]'), 'resultat och Träna igen');
   T.eq(total() - before, 10, 'tio svar räknade');
   q('.result ~ [data-act="drill"]').click(); await T.wait(150);
-  const again = []; for (let i = 0; i < 3; i++) { again.push(q('.question .code').textContent); qa('.answer')[0].click(); await T.wait(30); q('[data-act="qnext"]').click(); await T.wait(30); }
+  const again = []; for (let i = 0; i < 3; i++) { again.push(q('.question .code').textContent); await answerFirst(30); }
   T.ok(again.some((c) => !first.includes(c)), 'nya kodexempel');
   q('.layer-top [data-act="quizclose"]').click(); await T.real(450);
   q('.gen-row[data-id="g-semver"]').click(); await T.wait(150);
   T.ok(/package\.json/.test(q('.question .code').textContent), 'ett ämne i taget');
   q('.layer-top [data-act="quizclose"]').click(); await T.real(450);
   T.ok(qa('.gen-stat').some((s) => /\d+\/\d+/.test(s.textContent)), 'resultat per ämne');
+});
+T.test('Flerval: markera flera, Svara rättar, missade visas', async () => {
+  await T.real(450);
+  await tab('practice');
+  q('.gen-row[data-id="g-same-if"]').click(); await T.wait(150);
+  T.ok(q('.multi-hint') && q('.code-answers') && q('[data-act="msubmit"]').disabled, 'flerval med kodsvar, Svara avstängd utan val');
+
+  qa('.answer')[0].click(); await T.wait(60); qa('.answer')[1].click(); await T.wait(60);
+  T.eq(qa('.answer[aria-pressed="true"]').length, 2, 'två markerade');
+  q('.answer[aria-pressed="true"]').click(); await T.wait(60);
+  T.eq(qa('.answer[aria-pressed="true"]').length, 1, 'avmarkera');
+  T.ok(!q('[data-act="msubmit"]').disabled, 'Svara går');
+  q('[data-act="msubmit"]').click(); await T.wait(100);
+  T.ok(q('.why') && qa('.answer').every((b) => b.disabled), 'rättat');
+  const rights = qa('.answer.right, .answer.missed').length;
+  T.ok(rights >= 1 && rights <= 3, 'rätta alternativ visas (valda eller missade)');
+  T.ok(qa('.answer.sel').length === 0, 'inga kvar i markerat läge');
+  q('.layer-top [data-act="quizclose"]').click(); await T.real(450);
 });
 T.test('Inställningar: tema och backup-kort; Radera all data', async () => {
   await tab('settings');

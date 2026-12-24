@@ -18,8 +18,9 @@
 
 ## Kodträning
 - Under Öva finns Kodträning: frågor där kodexemplet är nytt varje gång – samma begrepp, men andra namn, tal och varianter. Då lär du dig begreppet och inte svaret utantill.
-- Ämnen: ?? och ||, filter/map/reduce, spread, interface, async och await, vilken SharePoint som kan köra en SPFx-version, gulp eller Heft, REST-adresser och ^/~ i package.json.
+- Ämnen: ?? och ||, filter/map/reduce, spread, interface, async och await, samma sak skrivet på olika sätt (if och ?:, standardvärden, loopar, räkna, tom text), vilken SharePoint som kan köra en SPFx-version, gulp eller Heft, REST-adresser och ^/~ i package.json.
 - Tryck Träna 10 kodfrågor för en blandning, eller på ett ämne för att träna just det. Siffrorna visar hur många rätt du haft per ämne (grönt = minst 80 %, rött = under 50 %).
+- Frågan "Vilka gör samma sak?" är flerval: du ser en kodsnutt och markerar alla alternativ som ger samma resultat (1–3 är rätt), sedan Svara. Efter svaret: ✓ rätt markerad, ✕ fel markerad, ○ rätt men missad. Förklaringen säger varför de felaktiga skiljer sig – ofta ett gränsfall som >= mot >, 0 mot null eller en tom lista.
 - Kodträningen påverkar inte repetitionen. Lektionernas frågor får också med ett par genererade frågor när ämnet hör till lektionen.
 
 ## Prov

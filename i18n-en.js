@@ -408,3 +408,6 @@ I18N.add({
   'Frågorna väljs slumpvis, även från lektioner du inte läst. Upp till 4 är kodexempel som är nya varje gång. Provet påverkar inte repetitionen.': 'The questions are chosen at random, also from lessons you have not read. Up to 4 are code examples that are new every time. The exam does not affect the repetition.',
   'Backupen innehåller lästa lektioner, repetitionen, kodträningen och provresultat.': 'The backup holds read lessons, the repetition, the code drill and exam results.',
 });
+// Flerval (0.1.2)
+I18N.add({ 'Flera kan vara rätt – markera alla som stämmer och tryck Svara.': 'More than one can be right – mark all that apply and tap Answer.', 'Svara': 'Answer',
+  'Rätt, men inte markerad': 'Right, but not marked', 'Fel': 'Wrong' });

@@ -18,8 +18,9 @@
 
 ## Code drill
 - Under Practise there is Code drill: questions where the code example is new every time – the same concept, but other names, numbers and variants. That way you learn the concept rather than memorising the answer.
-- Topics: ?? and ||, filter/map/reduce, spread, interface, async and await, which SharePoint can run an SPFx version, gulp or Heft, REST addresses and ^/~ in package.json.
+- Topics: ?? and ||, filter/map/reduce, spread, interface, async and await, the same thing written in different ways (if and ?:, default values, loops, counting, empty text), which SharePoint can run an SPFx version, gulp or Heft, REST addresses and ^/~ in package.json.
 - Tap Drill 10 code questions for a mix, or a topic to drill just that. The numbers show how many you got right per topic (green = at least 80 %, red = under 50 %).
+- The question "Which do the same thing?" is multiple choice: you see a code snippet and mark every option that gives the same result (1–3 are right), then Answer. After answering: ✓ right and marked, ✕ wrong and marked, ○ right but missed. The explanation says why the wrong ones differ – often an edge case such as >= vs >, 0 vs null or an empty list.
 - The code drill does not affect the repetition. The lessons' questions also include a couple of generated questions when the topic belongs to the lesson.
 
 ## Exam

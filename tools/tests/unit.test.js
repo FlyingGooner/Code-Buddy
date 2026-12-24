@@ -19,14 +19,15 @@ T.test('kursen: unika id, giltiga frågor med förklaring', () => {
       T.ok(l.quiz.length >= 3, 'minst tre frågor: ' + l.id);
       for (const q of l.quiz) {
         T.ok(!ids.has(q.id) && q.id.startsWith(l.id + '-'), 'fråge-id ' + q.id); ids.add(q.id);
-        T.ok(q.q && Array.isArray(q.a) && q.a.length >= 2 && Number.isInteger(q.ok) && q.ok >= 0 && q.ok < q.a.length && q.why, 'fråga ' + q.id);
+        const oks = Array.isArray(q.ok) ? q.ok : [q.ok];   // lista = flerval
+        T.ok(q.q && Array.isArray(q.a) && q.a.length >= 2 && oks.length >= 1 && oks.every((k) => Number.isInteger(k) && k >= 0 && k < q.a.length) && q.why, 'fråga ' + q.id);
         T.ok(new Set(q.a).size === q.a.length, 'olika svar ' + q.id);
       }
     } }
   T.ok(idx.lessons.size >= 20 && idx.questions.size >= 60, `${idx.lessons.size} lektioner, ${idx.questions.size} frågor`);
 });
 T.test('kursen: inte alltid samma rätta svarsplats (svaren blandas ändå)', () => {
-  const pos = [...idx.questions.values()].map((q) => q.ok), share = pos.filter((p) => p === 1).length / pos.length;
+  const pos = [...idx.questions.values()].filter((q) => !Array.isArray(q.ok)).map((q) => q.ok), share = pos.filter((p) => p === 1).length / pos.length;
   T.ok(share < 0.8, 'rätt svar i olika positioner');
   const q = idx.questions.get('sp-1-1'), o = shuffled(q, rnd);
   T.eq(o.map((x) => x.i).sort(), [0, 1, 2]); T.eq(o.map((x) => x.text).sort(), [...q.a].sort());

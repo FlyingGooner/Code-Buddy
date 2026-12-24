@@ -134,12 +134,111 @@ const semver = {
   },
 };
 
-export const GENS = [nullish, arrays, spread, iface, asyncOrder, oldest, buildCmd, rest, semver];
+
+/* ---------- Samma sak? (flerval, 0.1.2) ---------- */
+// "Markera alla som gör samma sak": 4 alternativ, 1–3 rätt. Alternativen är kod. t = testdata: tools/tests/gen.node.mjs kör
+// referensen och varje alternativ som JavaScript med alla inputs och kontrollerar att "samma" verkligen ger samma resultat
+// (eller samma fel) och att varje "annat" skiljer sig för minst en input. TypeScript-formen kontrollerad mot tsc 5.8.
+function same(rnd, { q, code, yes, no, why, t }) {
+  const k = int(rnd, 1, Math.min(3, yes.length)), right = shuffle(rnd, yes).slice(0, k), wrong = shuffle(rnd, no).slice(0, 4 - k);
+  const all = [...right.map((c) => ({ c, ok: true })), ...wrong];
+  const notes = wrong.map((w) => w.d);
+  return { q, code, a: all.map((x) => x.c), ok: all.map((x, i) => (x.ok ? i : -1)).filter((i) => i >= 0), multi: true, codeAns: true,
+    why, notes, t };
+}
+const sameIf = {
+  id: 'g-same-if', title: 'Samma sak: if och ?:', ch: ['ts'], lesson: 'ts-4', multi: true,
+  make(rnd) {
+    const v = pick(rnd, ['count', 'hours', 'age', 'size']), T = int(rnd, 3, 20), [A, B] = pick(rnd, [['stor', 'liten'], ['många', 'få'], ['hög', 'låg']]);
+    return same(rnd, {
+      q: 'Vilka gör samma sak som koden? Markera alla.',
+      code: `let label: string;\nif (${v} > ${T}) {\n  label = '${A}';\n} else {\n  label = '${B}';\n}`,
+      yes: [`label = ${v} > ${T} ? '${A}' : '${B}';`, `label = '${B}';\nif (${v} > ${T}) label = '${A}';`, `label = ${v} <= ${T} ? '${B}' : '${A}';`,
+        `if (!(${v} <= ${T})) {\n  label = '${A}';\n} else {\n  label = '${B}';\n}`],
+      no: [{ c: `label = ${v} >= ${T} ? '${A}' : '${B}';`, d: `${v} >= ${T} blir sant även när ${v} är exakt ${T}.` },
+        { c: `label = ${v} < ${T} ? '${B}' : '${A}';`, d: `${v} < ${T} ? '${B}' : '${A}' ger '${A}' när ${v} är exakt ${T}.` },
+        { c: `if (${v} > ${T}) label = '${A}';\nlabel = '${B}';`, d: `När label = '${B}' står efter if-satsen skriver den alltid över – label blir alltid '${B}'.` },
+        { c: `label = ${v} > ${T} ? '${B}' : '${A}';`, d: `I ? : kommer värdet för sant först – där är '${A}' och '${B}' omkastade.` }],
+      why: `Villkoret ${v} > ${T} är samma sak som !(${v} <= ${T}), och ? : är en kort if/else.`,
+      t: { args: [v], pre: 'let label;', ret: 'label', inputs: [T - 2, T - 1, T, T + 1, T + 5].map((x) => [x]) },
+    });
+  },
+};
+const sameDefault = {
+  id: 'g-same-default', title: 'Samma sak: standardvärde', ch: ['ts'], lesson: 'ts-4', multi: true,
+  make(rnd) {
+    const P = pick(rnd, ['pageSize', 'maxItems', 'limit']), D = int(rnd, 5, 50), x = `props.${P}`;
+    return same(rnd, {
+      q: `Vilka ger samma size som koden? ${P} kan vara ett tal, 0, null eller saknas. Markera alla.`,
+      code: `// props: { ${P}?: number | null }\nconst size = ${x} !== undefined && ${x} !== null\n  ? ${x}\n  : ${D};`,
+      yes: [`const size = ${x} ?? ${D};`, `const size = ${x} == null ? ${D} : ${x};`, `const size = ${x} === undefined || ${x} === null ? ${D} : ${x};`],
+      no: [{ c: `const size = ${x} || ${D};`, d: `|| byter även ut 0, så 0 blir ${D}.` },
+        { c: `const size = ${x} ? ${x} : ${D};`, d: `${x} ? … : … behandlar 0 som falskt, så 0 blir ${D}.` },
+        { c: `const size = ${x} === null ? ${D} : ${x};`, d: `=== null fångar inte undefined – saknas ${P} blir size undefined.` },
+        { c: `const size = ${x} !== undefined ? ${x} : ${D};`, d: `!== undefined släpper igenom null.` }],
+      why: `?? och == null fångar både null och undefined, men inte 0.`,
+      t: { args: ['props'], pre: '', ret: 'size', inputs: [[{}], [{ [P]: null }], [{ [P]: 0 }], [{ [P]: 7 }], [{ [P]: undefined }]] },
+    });
+  },
+};
+const sameSum = {
+  id: 'g-same-sum', title: 'Samma sak: loopar och summa', ch: ['ts'], lesson: 'ts-4', multi: true,
+  make(rnd) {
+    const L = pick(rnd, ['tasks', 'rows', 'entries']), f = pick(rnd, ['hours', 'price', 'points']), e = L[0];
+    return same(rnd, {
+      q: 'Vilka ger samma total som koden, för alla listor? Markera alla.',
+      code: `let total = 0;\nfor (let i = 0; i < ${L}.length; i++) {\n  total += ${L}[i].${f};\n}`,
+      yes: [`let total = 0;\nfor (const ${e} of ${L}) {\n  total += ${e}.${f};\n}`, `const total = ${L}.reduce((sum, ${e}) => sum + ${e}.${f}, 0);`,
+        `let total = 0;\n${L}.forEach((${e}) => {\n  total += ${e}.${f};\n});`],
+      no: [{ c: `let total = 0;\nfor (let i = 0; i <= ${L}.length; i++) {\n  total += ${L}[i].${f};\n}`, d: `i <= ${L}.length går ett steg för långt: ${L}[${L}.length] är undefined och koden kraschar.` },
+        { c: `const total = ${L}.map((${e}) => ${e}.${f}).reduce((a, b) => a + b);`, d: `reduce utan startvärde kastar ett fel när listan är tom.` },
+        { c: `const total = ${L}.reduce((sum, ${e}) => sum + ${e}.${f}, 1);`, d: `Startvärdet 1 gör summan ett för stor.` }],
+      why: 'for…of, forEach och reduce med startvärde 0 går igenom alla element precis en gång.',
+      t: { args: [L], pre: '', ret: 'total', inputs: [[[]], [[{ [f]: 2 }]], [[{ [f]: 1 }, { [f]: 4 }, { [f]: 3 }]]] },
+    });
+  },
+};
+const sameCount = {
+  id: 'g-same-count', title: 'Samma sak: räkna', ch: ['ts'], lesson: 'ts-4', multi: true,
+  make(rnd) {
+    const L = pick(rnd, ['tasks', 'orders', 'items']), f = pick(rnd, ['done', 'paid', 'active']), e = L[0];
+    return same(rnd, {
+      q: `Vilka ger samma n som koden? Markera alla.`,
+      code: `const n = ${L}.filter((${e}) => ${e}.${f}).length;`,
+      yes: [`const n = ${L}.reduce((c, ${e}) => c + (${e}.${f} ? 1 : 0), 0);`, `let n = 0;\nfor (const ${e} of ${L}) {\n  if (${e}.${f}) n++;\n}`,
+        `const n = ${L}.length - ${L}.filter((${e}) => !${e}.${f}).length;`],
+      no: [{ c: `const n = ${L}.filter((${e}) => !${e}.${f}).length;`, d: `!${e}.${f} räknar de som inte är ${f}.` },
+        { c: `const n = ${L}.map((${e}) => ${e}.${f}).length;`, d: `map ger lika många element som listan – det räknar alla.` },
+        { c: `const n = ${L}.findIndex((${e}) => ${e}.${f});`, d: `findIndex ger platsen för den första som matchar, inte antalet.` }],
+      why: `filter(…).length räknar de element där villkoret är sant – det går också med reduce eller en loop.`,
+      t: { args: [L], pre: '', ret: 'n', inputs: [[[]], [[{ [f]: true }]], [[{ [f]: false }, { [f]: true }, { [f]: true }]], [[{ [f]: false }, { [f]: false }, { [f]: true }]]] },
+    });
+  },
+};
+const sameEmpty = {
+  id: 'g-same-empty', title: 'Samma sak: tom text', ch: ['ts'], lesson: 'ts-4', multi: true,
+  make(rnd) {
+    const s = pick(rnd, ['title', 'name', 'query']);
+    return same(rnd, {
+      q: `${s} är en string. Vilka villkor är sanna för exakt samma texter? Markera alla.`,
+      code: `if (${s}.length > 0) {\n  show(${s});\n}`,
+      yes: [`if (${s} !== '')`, `if (${s})`, `if (!!${s})`, `if (${s}.length)`],
+      no: [{ c: `if (${s}.trim() !== '')`, d: `trim() tar bort mellanslag, så ' ' räknas som tomt där.` },
+        { c: `if (${s}.length > 1)`, d: `length > 1 missar text med ett enda tecken.` },
+        { c: `if (${s} != null)`, d: `'' är inte null – villkoret är sant även för tom text.` },
+        { c: `if (${s} !== ' ')`, d: `!== ' ' är sant för tom text ''.` }],
+      why: `En tom string är falsy och har length 0, så ${s}, !!${s}, ${s} !== '' och ${s}.length säger samma sak.`,
+      t: { args: [s], cond: true, inputs: [[''], [' '], ['a'], ['ab'], ['  x']] },
+    });
+  },
+};
+
+export const GENS = [nullish, arrays, spread, iface, asyncOrder, oldest, buildCmd, rest, semver, sameIf, sameDefault, sameSum, sameCount, sameEmpty];
 export const GEN = new Map(GENS.map((g) => [g.id, g]));
 // Generatorer för ett kapitel ('all' = alla).
 export const gensFor = (ch) => GENS.filter((g) => ch === 'all' || g.ch.includes(ch));
 // En ny fråga från generatorn g. Kapitlet kan styra varianten (t.ex. gulp i on‑prem-kapitlet).
 export function genQuestion(g, rnd = Math.random, ch = 'all') {
   const x = g.make(rnd, ch);
-  return { q: x.q, code: x.code, a: x.a, ok: x.ok, why: x.why, gen: g.id, lesson: x.lesson || g.lesson, ch: ch !== 'all' && g.ch.includes(ch) ? ch : g.ch[0] };
+  return { q: x.q, code: x.code, a: x.a, ok: x.ok, multi: !!x.multi, codeAns: !!x.codeAns, why: x.why, notes: x.notes || [], gen: g.id, lesson: x.lesson || g.lesson, ch: ch !== 'all' && g.ch.includes(ch) ? ch : g.ch[0] };
 }

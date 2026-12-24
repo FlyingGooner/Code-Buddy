@@ -25,7 +25,8 @@ test('alla generatorer: giltig form, unika svar, lektion och kapitel finns', () 
       assert.ok(q.code, `${g.id}: har kodexempel`);
       assert.ok(q.q && q.why && Array.isArray(q.a) && q.a.length >= 3 && q.a.length <= 4, `${g.id}: form`);
       assert.equal(new Set(q.a).size, q.a.length, `${g.id}: unika svar ${q.a}`);
-      assert.ok(Number.isInteger(q.ok) && q.ok >= 0 && q.ok < q.a.length && lessons.has(q.lesson), g.id);
+      const oks = g.multi ? q.ok : [q.ok];
+      assert.ok(Array.isArray(q.ok) === !!g.multi && oks.every((i) => Number.isInteger(i) && i >= 0 && i < q.a.length) && lessons.has(q.lesson), g.id);
       assert.equal(q.gen, g.id);
     }
   }
@@ -33,7 +34,7 @@ test('alla generatorer: giltig form, unika svar, lektion och kapitel finns', () 
 test('exemplen varierar mellan gångerna', () => {
   for (const g of GENS) {
     const rnd = seeded(11), seen = new Set();
-    for (let k = 0; k < 50; k++) { const q = genQuestion(g, rnd); seen.add(q.q + q.code); }
+    for (let k = 0; k < 50; k++) { const q = genQuestion(g, rnd); seen.add(q.q + q.code + q.a.join('|')); }
     assert.ok(seen.size >= 5, `${g.id}: bara ${seen.size} olika`);
   }
 });
@@ -91,5 +92,28 @@ test('kapitel: gensFor och variant per kapitel', () => {
   for (let k = 0; k < 30; k++) {
     assert.ok(genQuestion(GEN.get('g-build'), Math.random, 'online').a[0].startsWith('heft'));
     const g = genQuestion(GEN.get('g-build'), Math.random, 'onprem'); assert.ok(g.a[0].startsWith('gulp') && g.ch === 'onprem' && g.lesson === 'op-3');
+  }
+});
+test('samma sak (flerval): rätt alternativ ger samma resultat för alla inputs, fel alternativ skiljer sig', () => {
+  const run = (t, code, args) => {
+    try {
+      const body = t.cond ? `return !!(${code.replace(/^if \((.*)\)$/s, '$1')});` : `${t.pre}\n${code}\nreturn ${t.ret};`;
+      return JSON.stringify({ v: vm.runInNewContext(`(function (${t.args.join(', ')}) { ${body} })`)(...structuredClone(args)) });
+    } catch (e) { return 'kastar'; }
+  };
+  const ref = (q, t) => (t.cond ? q.code.match(/^if \((.*)\) \{/)[1] : q.code.replace(/^let label: string;\n/, '').replace(/^\/\/.*\n/, ''));
+  for (const g of GENS.filter((x) => x.multi)) {
+    const rnd = seeded(17);
+    for (let k = 0; k < N; k++) {
+      const q = g.make(rnd), t = q.t, r = ref(q, t);
+      assert.equal(q.notes.length, 4 - q.ok.length, `${g.id}: en förklaring per fel alternativ`);
+      assert.ok(q.multi && Array.isArray(q.ok) && q.ok.length >= 1 && q.ok.length <= 3 && q.a.length === 4, `${g.id}: form`);
+      const want = t.inputs.map((a) => run(t, t.cond ? `if (${r})` : r, a));
+      assert.ok(!want.includes('kastar') || g.id === 'g-same-sum', `${g.id}: referensen körs`);
+      q.a.forEach((c, i) => {
+        const got = t.inputs.map((a) => run(t, c, a)), eq = got.every((x, j) => x === want[j]);
+        assert.equal(eq, q.ok.includes(i), `${g.id}: ${c}\n  fick ${got}\n  ville ${want}`);
+      });
+    }
   }
 });

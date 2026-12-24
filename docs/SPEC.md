@@ -14,6 +14,7 @@ Mobil-först PWA som lär ut SharePoint-utveckling: on‑prem mot Online, vad so
 - Öva → Kodträning: 10 frågor blandat (varje generator en gång innan någon tas igen) eller ett ämne. Resultat per generator i `gen` (ingen repetition – frågan är ny nästa gång).
 - Prov: upp till 4 av 10 frågor genererade ur kapitlets generatorer (högst 2 per generator), resten fasta frågor.
 - Lektionens frågor: de fasta plus upp till 2 genererade från generatorer som hör till lektionen.
+- Flerval "samma sak" (0.1.2): `ok` är en lista, `multi: true`, svaren är kod (`codeAns`). 4 alternativ, 1–3 rätt; tryck markerar, Svara rättar; rätt = exakt de rätta. Efter svar: rätt valt ✓, fel valt ✕, rätt men missat ○ (streckad). `notes` = en förklaring per felaktigt alternativ. Testet kör referensen och varje alternativ som JavaScript med alla testinputs (`t`) – "samma" måste ge samma värde eller samma fel för alla, "annat" måste skilja sig för minst en. Fasta frågor i kursen kan också vara flerval (`ok: [..]`).
 - Korrekthet: `tools/tests/gen.node.mjs` räknar om rätt svar oberoende (kör JavaScript-motsvarigheten, kontrollerar semver, REST och versionsfakta). TypeScript-exemplen kontrollerades mot tsc 5.8 (strict) när de skrevs; `{ ...a, x: 1, ...b }` används inte (TS2783). SPFx 1.22–1.23 används inte i gulp/Heft-frågan (båda verktygen möjliga).
 
 ## Repetition (Leitner)
