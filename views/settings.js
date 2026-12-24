@@ -50,7 +50,7 @@ export function viewSettings() {
     sec('data', 'Data', 'Backup, radera',
       installed ? null : el('p', { class: 'small bk-warn', text: 'Appen är inte installerad. På iPhone kan Safari rensa datan för sidor du inte besökt på ett tag – lägg appen på hemskärmen och spara backup ibland.' }),
       el('p', { class: 'bk-status' + (old && hasData() ? ' bk-old' : '') }, last ? `Senaste backup: ${shortDate(last)}` : 'Ingen backup sparad än',
-        el('small', { text: 'Backupen innehåller lästa lektioner, repetitionen och provresultat.' })),
+        el('small', { text: 'Backupen innehåller lästa lektioner, repetitionen, kodträningen och provresultat.' })),
       el('div', { class: 'data-actions' },
         el('button', { class: 'btn-file btn-filled', 'data-act': 'backupsave', text: 'Spara backup-fil' }),
         el('label', { class: 'btn-file' }, 'Läs in backup-fil', el('input', { type: 'file', id: 'import-file', accept: '.txt,.json', 'data-act': 'importfile' }))),

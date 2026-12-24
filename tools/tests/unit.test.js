@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const ctx = { self: {} }; vm.runInNewContext(readFileSync(new URL('../../data/course.js', import.meta.url), 'utf8'), ctx);
 globalThis.COURSE = JSON.parse(JSON.stringify(ctx.self.COURSE));   // vm-arrayer har en annan prototyp
 const S = await import('../../store.js');
-const { index, defaults, validate, markDone, dueCards, dueCount, answerCard, examQuestions, addExam, bestExam, shuffled, nextLesson, chapterProgress, importText, exportText, addDays, BOXES, EXAMS_MAX } = S;
+const { answerGen, index, defaults, validate, markDone, dueCards, dueCount, answerCard, examQuestions, addExam, bestExam, shuffled, nextLesson, chapterProgress, importText, exportText, addDays, BOXES, EXAMS_MAX } = S;
 const idx = index(globalThis.COURSE);
 const D = '2026-12-23';
 const rnd = ((s) => () => ((s = (s * 16807) % 2147483647) / 2147483647))(7);
@@ -53,6 +53,15 @@ T.test('validate och uppslag: __proto__ och constructor förorenar inget', () =>
   const st = defaults();
   T.eq(S.strength(st, 'constructor'), 0, 'ärvd egenskap räknas inte som kort');
   const c = answerCard(st, 'constructor', true, D); T.eq([c.box, c.n], [1, 1]); T.ok(typeof st.cards.constructor === 'object');
+});
+T.test('kodträning: svar räknas per generator, validate rensar skräp', () => {
+  const st = defaults(); answerGen(st, 'g-rest', true); answerGen(st, 'g-rest', false); answerGen(st, 'constructor', true);
+  T.eq(st.gen['g-rest'], { n: 2, ok: 1 });
+  const v = validate({ gen: { 'g-rest': { n: 3, ok: 9 }, 'g-a': { n: -1, ok: 0 }, 'BAD': { n: 1, ok: 1 }, 'g-b': { n: 4, ok: 2 } } });
+  T.eq(v.gen, { 'g-rest': { n: 3, ok: 0 }, 'g-b': { n: 4, ok: 2 } });
+  T.eq(validate({}).gen, {});
+  const many = {}; for (let i = 0; i < 150; i++) many['g-' + i] = { n: 1, ok: 1 };
+  T.eq(Object.keys(validate({ gen: many }).gen).length, S.GEN_MAX, 'tak för antalet');
 });
 T.test('lektion läst: frågorna förfaller idag, utan att röra befintliga', () => {
   const st = defaults(), l = idx.lessons.get('sp-1');

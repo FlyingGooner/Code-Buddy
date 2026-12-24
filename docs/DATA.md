@@ -3,7 +3,7 @@
 ## I telefonen (localStorage, prefix `cb.`)
 | Nyckel | Innehåll | Backup |
 |---|---|---|
-| `cb.data` | `{ version, done: {lektions-id: datum}, cards: {fråge-id: {box 0–5, due, n, ok}}, exams: [{d, ch, score, total}] (högst 200), theme, backup }` – se `validate()` och `EXPORT_SCHEMA` i `store.js` | Ja (krypterad, U5) |
+| `cb.data` | `{ version, done: {lektions-id: datum}, cards: {fråge-id: {box 0–5, due, n, ok}}, gen: {generator-id: {n, ok}} (högst 100), exams: [{d, ch, score, total}] (högst 200), theme, backup }` – se `validate()` och `EXPORT_SCHEMA` i `store.js` | Ja (krypterad, U5) |
 | `cb.lang`, `cb.pwd`, `cb.pwdoff`, `cb.install` | språk, backup-koden, installera-raden | Nej |
 
 `sessionStorage` bara för startskyddets flagga `cb.bootfix`. Radera all data tar bort alla `cb.`-nycklar och inget annat. Ingen data lämnar telefonen: inga anrop (`connect-src 'none'`).

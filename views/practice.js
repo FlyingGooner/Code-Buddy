@@ -1,6 +1,7 @@
 // Vy: Öva – repetition med lådor (Leitner). Frågor från lästa lektioner kommer tillbaka med längre och längre mellanrum.
 import { dueCount, BOXES, PRACTICE_N } from '../store.js';
 import { S, IDX, el, today, shortDate } from '../ui.js';
+import { GENS } from '../gen.js';
 
 export function viewPractice() {
   const due = dueCount(S.st, IDX, today());
@@ -23,5 +24,21 @@ export function viewPractice() {
         el('b', { 'data-no-tr': '', text: String(c) }), el('span', { class: 'small', text: b === 0 ? 'Nya/fel' : b === BOXES.length - 1 ? 'Säkra' : `${BOXES[b]} d` })))),
       el('p', { class: 'muted small', text: 'Rätt svar flyttar frågan ett steg åt höger, och den kommer tillbaka efter 1, 3, 7, 14 och 30 dagar. Fel svar flyttar den till början igen.' }),
       n ? el('p', { class: 'small', text: `${n} svar totalt, ${Math.round(ok / n * 100)} % rätt.` }) : null) : null,
+    drillCard(),
   ];
+}
+// Kodträning: genererade frågor med nya kodexempel varje gång, per ämne. Fungerar utan lästa lektioner.
+function drillCard() {
+  const st = S.st.gen;
+  return el('section', { class: 'card drill' },
+    el('h2', { class: 'card-title', text: '🎲 Kodträning' }),
+    el('p', { class: 'muted small', text: 'Nya kodexempel varje gång – samma begrepp, andra namn, tal och varianter. Räknas inte in i repetitionen.' }),
+    el('button', { class: 'btn-filled pill wide', 'data-act': 'drill', text: 'Träna 10 kodfrågor' }),
+    el('div', { class: 'gen-rows' }, GENS.map((g) => {
+      const r = Object.hasOwn(st, g.id) ? st[g.id] : null;
+      return el('button', { class: 'gen-row', 'data-act': 'drill', 'data-id': g.id },
+        el('span', { class: 'gen-name', 'data-no-tr': '', text: g.title }),
+        el('span', { class: 'gen-stat' + (r && r.n >= 3 ? (r.ok / r.n >= 0.8 ? ' good' : r.ok / r.n < 0.5 ? ' weak' : '') : ''), 'data-no-tr': '', text: r ? `${r.ok}/${r.n}` : '–' }),
+        el('span', { class: 'gen-go', 'aria-hidden': 'true', text: '›' }));
+    })));
 }

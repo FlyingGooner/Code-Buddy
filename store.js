@@ -4,7 +4,7 @@ export const KEY = 'cb.data';
 export const EXPORT_APP = 'code-buddy', EXPORT_FORMAT = 1, VERSION = 1;
 export const MAX_IMPORT_CHARS = 500000;
 export const BOXES = [0, 1, 3, 7, 14, 30];   // dagar till nästa repetition per låda (Leitner): fel → låda 0, rätt → nästa låda
-export const PRACTICE_N = 10, EXAM_N = 10, EXAMS_MAX = 200;
+export const PRACTICE_N = 10, EXAM_N = 10, EXAMS_MAX = 200, GEN_MAX = 100;   // GEN_MAX: högst så många generatorer i gen
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, ID_RE = /^[a-z0-9-]{1,40}$/;
 
 export const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -27,7 +27,7 @@ export function index(course = globalThis.COURSE || []) {
 
 /* ---------- Data ---------- */
 export function defaults() {
-  return { version: VERSION, done: {}, cards: {}, exams: [], theme: 'system', backup: { remind: 'month' } };
+  return { version: VERSION, done: {}, cards: {}, gen: {}, exams: [], theme: 'system', backup: { remind: 'month' } };
 }
 // Opålitligt objekt → giltig data. Okända lektioner och frågor behålls (id-format kontrolleras) så att en äldre app inte tappar framsteg.
 export function validate(raw) {
@@ -39,6 +39,11 @@ export function validate(raw) {
     const box = Number.isInteger(c.box) && c.box >= 0 && c.box < BOXES.length ? c.box : 0;
     const n = Number.isInteger(c.n) && c.n >= 0 && c.n <= 1e6 ? c.n : 0, ok = Number.isInteger(c.ok) && c.ok >= 0 && c.ok <= n ? c.ok : 0;
     if (validDate(c.due)) s.cards[id] = { box, due: c.due, n, ok };
+  }
+  if (isObj(raw.gen)) for (const [id, g] of Object.entries(raw.gen)) {   // kodträning: svar per generator (gen.js)
+    if (Object.keys(s.gen).length >= GEN_MAX) break;
+    if (!ID_RE.test(id) || !isObj(g) || !Number.isInteger(g.n) || g.n < 0 || g.n > 1e6) continue;
+    s.gen[id] = { n: g.n, ok: Number.isInteger(g.ok) && g.ok >= 0 && g.ok <= g.n ? g.ok : 0 };
   }
   if (Array.isArray(raw.exams)) for (const e of raw.exams.slice(-EXAMS_MAX)) {
     if (!isObj(e) || !validDate(e.d) || !(e.ch === 'all' || ID_RE.test(e.ch))) continue;
@@ -108,6 +113,14 @@ export function answerCard(st, id, right, today) {
 // Hur väl en fråga sitter: 0 ny … 5 säker.
 export const strength = (st, id) => (Object.hasOwn(st.cards, id) ? st.cards[id].box : 0);
 
+// Svar på en genererad fråga (kodträning): räknas per generator, ingen repetition – frågan blir ny nästa gång.
+export function answerGen(st, gid, right) {
+  const g = Object.hasOwn(st.gen, gid) ? st.gen[gid] : { n: 0, ok: 0 };
+  g.n++; if (right) g.ok++;
+  st.gen[gid] = g;
+  return g;
+}
+
 /* ---------- Prov ---------- */
 // Slumpvisa frågor ur ett kapitel ('all' = hela kursen). rnd ges för tester.
 export function examQuestions(idx, ch, n = EXAM_N, rnd = Math.random) {
@@ -139,10 +152,11 @@ export function importText(text) {
   const data = validate(env.data);
   return { data, lessons: Object.keys(data.done).length, exported: typeof env.exported === 'string' && DATE_RE.test(env.exported) ? env.exported : '' };
 }
-export const EXPORT_README = 'Backup från Code buddy: lästa lektioner, repetitionen och provresultat. Ändra bara inom "data". Ogiltiga delar hoppas över vid import.';
+export const EXPORT_README = 'Backup från Code buddy: lästa lektioner, repetitionen, kodträningen och provresultat. Ändra bara inom "data". Ogiltiga delar hoppas över vid import.';
 export const EXPORT_SCHEMA = {
   version: `tal, ${VERSION}`,
   done: '{ lektions-id: datum då den lästes }',
+  gen: '{ generator-id: { n: antal svar, ok: antal rätt } } (kodträning med genererade frågor)',
   cards: `{ fråge-id: { box: 0–${BOXES.length - 1} (låda i repetitionen), due: datum för nästa repetition, n: antal svar, ok: antal rätt } }`,
   exams: `[{ d: datum, ch: kapitel-id eller "all", score: rätt, total: antal frågor }] (högst ${EXAMS_MAX})`,
   theme: '"system" | "light" | "dark"',

@@ -1,7 +1,8 @@
 // Code buddy – lär dig SharePoint och SPFx: lektioner, repetition och prov. Se CLAUDE.md och docs/SPEC.md.
 // Helt lokalt: inga anrop (connect-src 'none'), data i localStorage (cb.). Vyer i views/*.js, delat tillstånd i ui.js,
 // Bakåt-logik i nav.js. Samma struktur som Power buddy/Task buddy. Rendering: el()/textContent – aldrig innerHTML.
-import { save, loadFailed, setSaveErrorHandler, markDone, dueCards, answerCard, examQuestions, addExam, shuffled, PRACTICE_N, EXAM_N } from './store.js';
+import { save, loadFailed, setSaveErrorHandler, markDone, dueCards, answerCard, answerGen, examQuestions, addExam, shuffled, PRACTICE_N, EXAM_N } from './store.js';
+import { GENS, gensFor, genQuestion } from './gen.js';
 import { today, S, IDX, setOpen } from './ui.js';
 import { topLayer, layerDepth, closeTop } from './nav.js';
 import { viewLearn, viewLesson } from './views/learn.js';
@@ -124,29 +125,46 @@ tabbar.addEventListener('click', (ev) => {
 });
 
 /* ---------- Övning och prov ---------- */
-function startQuiz(kind, ids, ch = null) {
-  if (!ids.length) { snackbar('Inga frågor att öva just nu', null, null, 3000); return; }
-  S.quiz = { kind, ch, ids, i: 0, order: shuffled(IDX.questions.get(ids[0])), picked: null, right: 0, wrong: [], done: false };
+// En omgång = items: frågeobjekt. Fasta frågor (kursen, med id → repetition) och genererade (gen → nytt exempel varje gång).
+const fixed = (ids) => ids.map((id) => ({ ...IDX.questions.get(id), id })).filter((q) => q.a);
+function mix(rnd, a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// n genererade frågor ur generatorerna gs, så olika som möjligt (varje generator en gång innan någon tas igen).
+function generated(gs, n, ch = 'all') {
+  const out = [];
+  while (gs.length && out.length < n) for (const g of mix(Math.random, gs)) if (out.length < n) out.push(genQuestion(g, Math.random, ch));
+  return out;
+}
+const GEN_IN_EXAM = 4;   // av provets 10 frågor
+function examItems(ch) {
+  const gs = gensFor(ch), ng = Math.min(GEN_IN_EXAM, gs.length * 2);
+  return mix(Math.random, [...generated(gs, ng, ch), ...fixed(examQuestions(IDX, ch, EXAM_N - ng))]);
+}
+function startQuiz(kind, items, ch = null) {
+  if (!items.length) { snackbar('Inga frågor att öva just nu', null, null, 3000); return; }
+  S.quiz = { kind, ch, items, i: 0, order: shuffled(items[0]), picked: null, right: 0, wrong: [], done: false };
   render(); scrollTo(0, 0);
 }
 function answer(i) {
   const z = S.quiz; if (!z || z.done || z.picked != null) return;
-  const id = z.ids[z.i], q = IDX.questions.get(id), right = i === q.ok;
+  const q = z.items[z.i]; if (!q) return;
+  const right = i === q.ok;
   z.picked = i;
-  if (right) z.right++; else z.wrong.push(id);
-  if (z.kind !== 'exam') { answerCard(S.st, id, right, today()); persist(); }   // provet påverkar inte repetitionen
+  if (right) z.right++; else z.wrong.push(z.i);
+  if (q.gen) { answerGen(S.st, q.gen, right); persist(); }
+  else if (z.kind !== 'exam') { answerCard(S.st, q.id, right, today()); persist(); }   // provet påverkar inte repetitionen
   if (navigator.vibrate) try { navigator.vibrate(right ? 15 : [30, 40, 30]); } catch { /* inte tillåtet */ }
   render();
   requestAnimationFrame(() => document.querySelector('.why')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
 }
 function nextQuestion() {
   const z = S.quiz; if (!z || z.picked == null) return;
-  if (z.i + 1 >= z.ids.length) {
+  if (z.i + 1 >= z.items.length) {
     z.done = true;
-    if (z.kind === 'exam') { addExam(S.st, z.ch, z.right, z.ids.length, today()); persist(); }
-  } else { z.i++; z.picked = null; z.order = shuffled(IDX.questions.get(z.ids[z.i])); }
+    if (z.kind === 'exam') { addExam(S.st, z.ch, z.right, z.items.length, today()); persist(); }
+  } else { z.i++; z.picked = null; z.order = shuffled(z.items[z.i]); }
   render(); scrollTo(0, 0);
 }
+const DRILL_N = 10;
 
 /* ---------- Klick: en hanterare, data-act på elementet ---------- */
 app.addEventListener('click', (ev) => {
@@ -160,10 +178,11 @@ app.addEventListener('click', (ev) => {
     case 'lessondone': {
       const l = IDX.lessons.get(id); if (!l) return;
       markDone(S.st, l, today()); persist();
-      startQuiz('lesson', l.quiz.map((q) => q.id)); return;
+      startQuiz('lesson', [...fixed(l.quiz.map((q) => q.id)), ...generated(GENS.filter((g) => g.lesson === l.id), 2)]); return;
     }
-    case 'practice': startQuiz('practice', dueCards(S.st, IDX, today(), PRACTICE_N)); return;
-    case 'exam': startQuiz('exam', examQuestions(IDX, S.examCh, EXAM_N), S.examCh); return;
+    case 'practice': startQuiz('practice', fixed(dueCards(S.st, IDX, today(), PRACTICE_N))); return;
+    case 'drill': startQuiz('drill', generated(GENS.filter((g) => !id || g.id === id), DRILL_N)); return;
+    case 'exam': startQuiz('exam', examItems(S.examCh), S.examCh); return;
     case 'examch': S.examCh = id === 'all' || IDX.course.some((c) => c.id === id) ? id : 'all'; break;
     case 'answer': answer(Number(t.dataset.i)); return;
     case 'qnext': nextQuestion(); return;

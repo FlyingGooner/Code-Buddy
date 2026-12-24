@@ -16,8 +16,14 @@
 - Siffran på fliken Öva visar hur många frågor du har att öva idag. En övning är högst 10 frågor.
 - Efter varje svar visas rätt svar och en förklaring. Sist ser du resultatet och de frågor du svarade fel på, med länk till lektionen.
 
+## Kodträning
+- Under Öva finns Kodträning: frågor där kodexemplet är nytt varje gång – samma begrepp, men andra namn, tal och varianter. Då lär du dig begreppet och inte svaret utantill.
+- Ämnen: ?? och ||, filter/map/reduce, spread, interface, async och await, vilken SharePoint som kan köra en SPFx-version, gulp eller Heft, REST-adresser och ^/~ i package.json.
+- Tryck Träna 10 kodfrågor för en blandning, eller på ett ämne för att träna just det. Siffrorna visar hur många rätt du haft per ämne (grönt = minst 80 %, rött = under 50 %).
+- Kodträningen påverkar inte repetitionen. Lektionernas frågor får också med ett par genererade frågor när ämnet hör till lektionen.
+
 ## Prov
-- Välj Hela kursen eller ett kapitel och starta provet: 10 slumpvisa frågor, även från lektioner du inte läst.
+- Välj Hela kursen eller ett kapitel och starta provet: 10 slumpvisa frågor, även från lektioner du inte läst. Upp till 4 av dem är genererade kodfrågor, så provet ser olika ut varje gång.
 - Provet påverkar inte repetitionen. Resultatet sparas, och du ser dina senaste prov och ditt bästa resultat per område.
 
 ## Fakta och versioner
@@ -28,7 +34,7 @@
 - Bakåt stänger det som är öppet (en fråga eller en lektion) och går sedan tillbaka genom flikarna du besökt.
 
 ## Backup och flytt
-- Under Inställningar → Data: tryck Spara backup-fil. Backupen innehåller lästa lektioner, repetitionen och provresultat.
+- Under Inställningar → Data: tryck Spara backup-fil. Backupen innehåller lästa lektioner, repetitionen, kodträningen och provresultat.
 - Filen krypteras alltid med din kod, som appen skapar åt dig. Under Din kod finns Visa, Kopiera och Ny kod. Spara koden i din lösenordshanterare.
 - Läs in backup-fil ersätter din data – Ångra finns direkt efteråt.
 - Radera all data tar bort allt från telefonen.

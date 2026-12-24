@@ -16,8 +16,14 @@
 - The number on the Practise tab shows how many questions you have to practise today. A session is at most 10 questions.
 - After each answer the right answer and an explanation are shown. At the end you see the result and the questions you got wrong, with a link to the lesson.
 
+## Code drill
+- Under Practise there is Code drill: questions where the code example is new every time – the same concept, but other names, numbers and variants. That way you learn the concept rather than memorising the answer.
+- Topics: ?? and ||, filter/map/reduce, spread, interface, async and await, which SharePoint can run an SPFx version, gulp or Heft, REST addresses and ^/~ in package.json.
+- Tap Drill 10 code questions for a mix, or a topic to drill just that. The numbers show how many you got right per topic (green = at least 80 %, red = under 50 %).
+- The code drill does not affect the repetition. The lessons' questions also include a couple of generated questions when the topic belongs to the lesson.
+
 ## Exam
-- Choose the whole course or a chapter and start the exam: 10 random questions, also from lessons you have not read.
+- Choose the whole course or a chapter and start the exam: 10 random questions, also from lessons you have not read. Up to 4 of them are generated code questions, so the exam looks different every time.
 - The exam does not affect the repetition. The result is saved, and you see your latest exams and your best result per area.
 
 ## Facts and versions
@@ -28,7 +34,7 @@
 - Back closes what is open (a question or a lesson) and then goes back through the tabs you visited.
 
 ## Backup and moving
-- Under Settings → Data: tap Save backup file. The backup holds read lessons, the repetition and exam results.
+- Under Settings → Data: tap Save backup file. The backup holds read lessons, the repetition, the code drill and exam results.
 - The file is always encrypted with your code, which the app creates for you. Under Your code there are Show, Copy and New code. Keep the code in your password manager.
 - Read backup file replaces your data – Undo is there right after.
 - Delete all data removes everything from the phone.

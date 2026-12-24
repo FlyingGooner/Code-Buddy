@@ -2,7 +2,7 @@
 // egna 'cb-'-cacher: apparna delar origin på GitHub Pages.
 importScripts('version.js');
 const CACHE_VERSION = 'cb-' + self.APP_VERSION;
-const ASSETS = ['./', 'apps.js', 'boot-guard.js', 'index.html', 'styles.css', 'motion.css', 'glass.css', 'motion.js', 'glass.js', 'app.js', 'store.js', 'ui.js', 'nav.js',
+const ASSETS = ['./', 'apps.js', 'boot-guard.js', 'index.html', 'styles.css', 'motion.css', 'glass.css', 'motion.js', 'glass.js', 'app.js', 'store.js', 'gen.js', 'ui.js', 'nav.js',
   'views/learn.js', 'views/quiz.js', 'views/practice.js', 'views/exam.js', 'views/settings.js', 'views/data.js',
   'version.js', 'i18n.js', 'install.js', 'i18n-en.js', 'backup.js', 'data/course.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 

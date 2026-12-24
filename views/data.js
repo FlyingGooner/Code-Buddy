@@ -103,7 +103,7 @@ export async function saveBackup() {
 // Förfallen när det gått en vecka/månad sedan senaste backup (eller sedan första posten). "Inte nu" frågar igen om 3 dagar.
 // Visas högst en gång per session, aldrig utan data och aldrig när ett lager eller en dialog är öppen.
 let backupAsked = false;
-export const hasData = () => Object.keys(S.st.done).length + S.st.exams.length > 0;
+export const hasData = () => Object.keys(S.st.done).length + Object.keys(S.st.cards).length + Object.keys(S.st.gen).length + S.st.exams.length > 0;
 function backupDue() {
   const b = S.st.backup, days = b.remind === 'week' ? 7 : b.remind === 'month' ? 30 : 0;
   if (!days || !hasData()) return false;

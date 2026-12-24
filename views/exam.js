@@ -14,7 +14,7 @@ export function viewExam() {
         el('button', { class: 'chip' + (pick === 'all' ? ' on' : ''), 'data-act': 'examch', 'data-id': 'all', 'aria-pressed': String(pick === 'all'), text: 'Hela kursen' }),
         IDX.course.map((c) => el('button', { class: 'chip' + (pick === c.id ? ' on' : ''), 'data-act': 'examch', 'data-id': c.id, 'aria-pressed': String(pick === c.id), 'data-no-tr': '' }, `${c.icon} ${c.title}`))),
       el('button', { class: 'btn-filled pill wide', 'data-act': 'exam', text: `Starta prov (${Math.min(EXAM_N, pool)} frågor)` }),
-      el('p', { class: 'muted small', text: 'Frågorna väljs slumpvis, även från lektioner du inte läst. Provet påverkar inte repetitionen.' }),
+      el('p', { class: 'muted small', text: 'Frågorna väljs slumpvis, även från lektioner du inte läst. Upp till 4 är kodexempel som är nya varje gång. Provet påverkar inte repetitionen.' }),
       (() => { const b = bestExam(S.st, pick); return b ? el('p', { class: 'small', text: `Bästa resultat: ${b.score}/${b.total} (${shortDate(b.d)})` }) : null; })()),
     hist.length ? el('section', { class: 'card' }, el('h2', { class: 'card-title', text: 'Senaste proven' }),
       el('ul', { class: 'hist' }, hist.map((e) => el('li', {},

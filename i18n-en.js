@@ -400,3 +400,11 @@ I18N.add({
   [/^Starta prov \((\d+) frågor\)$/, 'Start exam ($1 questions)'], [/^Bästa resultat: (\d+)\/(\d+) \((.+)\)$/, 'Best result: $1/$2 ($3)'],
   [/^(\d+) lästa lektioner(\. Exporterad (.+)\.|\.)$/, (g) => `${g[1]} lessons read${g[3] ? `. Exported ${g[3]}.` : '.'}`],
 ]);
+// Kodträning (0.1.1)
+I18N.add({
+  'Kodträning': 'Code drill', '🎲 Kodträning': '🎲 Code drill', '🎲 Nytt kodexempel varje gång': '🎲 New code example every time',
+  'Nya kodexempel varje gång – samma begrepp, andra namn, tal och varianter. Räknas inte in i repetitionen.': 'New code examples every time – same concepts, other names, numbers and variants. Not counted in the repetition.',
+  'Träna 10 kodfrågor': 'Drill 10 code questions', 'Träna igen': 'Drill again', 'Nästa omgång får nya kodexempel.': 'The next round gets new code examples.',
+  'Frågorna väljs slumpvis, även från lektioner du inte läst. Upp till 4 är kodexempel som är nya varje gång. Provet påverkar inte repetitionen.': 'The questions are chosen at random, also from lessons you have not read. Up to 4 are code examples that are new every time. The exam does not affect the repetition.',
+  'Backupen innehåller lästa lektioner, repetitionen, kodträningen och provresultat.': 'The backup holds read lessons, the repetition, the code drill and exam results.',
+});

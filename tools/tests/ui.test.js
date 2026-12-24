@@ -67,6 +67,26 @@ T.test('Avbryt mitt i ett prov: inget sparas', async () => {
   q('.layer-top [data-act="quizclose"]').click(); await T.wait(150);
   T.ok(!q('.question'), 'provet stängt'); T.eq(stored().exams.length, 1);
 });
+T.test('Kodträning: tio genererade frågor, nya exempel nästa omgång, räknas per ämne', async () => {
+  await T.real(450);   // förra testets Bakåt (history.go) hinner klart
+  await tab('practice');
+  T.ok(q('.drill') && qa('.gen-row').length >= 9, 'kortet Kodträning med ämnen');
+  const total = () => Object.values(stored().gen || {}).reduce((s, x) => s + x.n, 0), before = total();
+  q('.drill > [data-act="drill"]').click(); await T.wait(150);
+  T.ok(/Kodträning · fråga 1 av 10/.test(q('.layer-top').textContent) && q('.gen-tag') && q('.question .code'), 'genererad fråga med kod');
+  const first = [];
+  for (let i = 0; i < 10; i++) { first.push(q('.question .code').textContent); qa('.answer')[0].click(); await T.wait(40); q('[data-act="qnext"]').click(); await T.wait(40); }
+  T.ok(q('.result') && q('.result ~ [data-act="drill"]'), 'resultat och Träna igen');
+  T.eq(total() - before, 10, 'tio svar räknade');
+  q('.result ~ [data-act="drill"]').click(); await T.wait(150);
+  const again = []; for (let i = 0; i < 3; i++) { again.push(q('.question .code').textContent); qa('.answer')[0].click(); await T.wait(30); q('[data-act="qnext"]').click(); await T.wait(30); }
+  T.ok(again.some((c) => !first.includes(c)), 'nya kodexempel');
+  q('.layer-top [data-act="quizclose"]').click(); await T.real(450);
+  q('.gen-row[data-id="g-semver"]').click(); await T.wait(150);
+  T.ok(/package\.json/.test(q('.question .code').textContent), 'ett ämne i taget');
+  q('.layer-top [data-act="quizclose"]').click(); await T.real(450);
+  T.ok(qa('.gen-stat').some((s) => /\d+\/\d+/.test(s.textContent)), 'resultat per ämne');
+});
 T.test('Inställningar: tema och backup-kort; Radera all data', async () => {
   await tab('settings');
   T.ok(q('[data-act="theme"]') && q('[data-act="backupsave"]') && q('.dl-app'), 'tema, backup och Alla mina appar');

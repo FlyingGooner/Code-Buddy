@@ -9,6 +9,13 @@ Mobil-först PWA som lär ut SharePoint-utveckling: on‑prem mot Online, vad so
 - **Inställningar**: Språk och tema, Data (STANDARD 5, U5), Alla mina appar, Hjälp.
 - Fråga = lager över fliken (eller lektionen): svarsalternativen blandas, efter svar visas rätt svar och förklaring; sist resultat och felsvar med länk till lektionen. Avbryt mitt i ett prov sparar inget.
 
+## Kodträning (genererade frågor, 0.1.1)
+`gen.js` (ES-modul, ren logik): generatorer `{ id, title, ch, lesson, make(rnd, ch) }` som bygger en ny fråga med nytt kodexempel varje gång (slumpade namn, tal och varianter). Ämnen: ?? och ||, filter/map/reduce, spread, interface, async/await, äldsta server för en SPFx-version, gulp eller Heft, REST-adresser, ^/~.
+- Öva → Kodträning: 10 frågor blandat (varje generator en gång innan någon tas igen) eller ett ämne. Resultat per generator i `gen` (ingen repetition – frågan är ny nästa gång).
+- Prov: upp till 4 av 10 frågor genererade ur kapitlets generatorer (högst 2 per generator), resten fasta frågor.
+- Lektionens frågor: de fasta plus upp till 2 genererade från generatorer som hör till lektionen.
+- Korrekthet: `tools/tests/gen.node.mjs` räknar om rätt svar oberoende (kör JavaScript-motsvarigheten, kontrollerar semver, REST och versionsfakta). TypeScript-exemplen kontrollerades mot tsc 5.8 (strict) när de skrevs; `{ ...a, x: 1, ...b }` används inte (TS2783). SPFx 1.22–1.23 används inte i gulp/Heft-frågan (båda verktygen möjliga).
+
 ## Repetition (Leitner)
 Lådor med intervall `[0, 1, 3, 7, 14, 30]` dagar. Lektion läst → frågor som saknar kort får låda 0, förfaller idag. Rätt → nästa låda (högst 5), förfaller om lådans intervall. Fel → låda 0, förfaller imorgon. Övning och lektionens frågor uppdaterar korten; prov gör det inte.
 
